@@ -119,28 +119,28 @@ h2{font-size:23px;margin:4px 0 0}
 .dt{font-size:12px;margin-bottom:8px}
 .card{padding:13px;border-radius:20px;margin-bottom:11px}
 .hello h3{font-size:19px}
-.hello .chip,.chip{font-size:11px;padding:4px 10px}
+.hello .chip,.chip{font-size:12px;padding:4px 10px}
 .hello .ring{width:112px;height:112px}
 .hello .ring div{width:90px;height:90px}
 .hello .ring b{font-size:24px}
-.ttl{font-size:14px;margin-bottom:8px}
-.pill{font-size:11px;padding:2px 9px}
-.gh{margin:10px 0 6px;font-size:11px}
+.ttl{font-size:15px;margin-bottom:8px}
+.pill{font-size:12px;padding:2px 9px}
+.gh{margin:11px 0 7px;font-size:12px}
 .gh span{padding:1px 10px}
-.it{padding:7px 10px;gap:8px;margin-bottom:6px;border-radius:14px}
-.ic{width:34px;height:34px;border-radius:11px}
-.ic svg{width:18px;height:18px}
-.tx b{font-size:13px}
-.tx small{font-size:10px}
-.pt{font-size:11px;width:24px}
-.cb{width:22px;height:22px;border-radius:8px;font-size:13px}
+.it{padding:8px 11px;gap:9px;margin-bottom:7px;border-radius:14px}
+.ic{width:38px;height:38px;border-radius:12px}
+.ic svg{width:21px;height:21px}
+.tx b{font-size:14.5px}
+.tx small{font-size:11px}
+.pt{font-size:12px;width:26px}
+.cb{width:24px;height:24px;border-radius:8px;font-size:14px}
 .bars{height:90px}
 .st div{padding:9px;font-size:11px}
 .st b{font-size:19px}
-.fc p,.fr{font-size:12px}
+.fc p,.fr{font-size:13px}
 nav{width:min(88vw,360px);padding:4px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-nav button{padding:6px 4px;font-size:10px}
-nav svg{width:19px;height:19px}
+nav button{padding:6px 4px;font-size:11px}
+nav svg{width:21px;height:21px}
 </style>
 </head>
 <body>
@@ -222,31 +222,4 @@ function home(){
  h+='<div class="card hello"><small>أهلاً</small><h3>'+(S.name||'يا صديقي')+' 🌿</h3><p class="hd">قال الله تعالى: «وَمَنْ تَقَرَّبَ إِلَيَّ شِبْرًا تَقَرَّبْتُ إِلَيْهِ ذِرَاعًا، وَمَنْ تَقَرَّبَ إِلَيَّ ذِرَاعًا تَقَرَّبْتُ مِنْهُ بَاعًا، وَمَنْ أَتَانِي يَمْشِي أَتَيْتُهُ هَرْوَلَةً» — حديث قدسي، متفق عليه</p>'
  +'<div class="chips"><span class="chip">نقاط الأسبوع<b>'+wp+'</b></span><span class="chip">أيام متتالية<b>'+streak()+'</b></span><span class="chip">بنود '+(isT?'النهاردة':'اليوم')+'<b>'+cnt(sel)+' من '+vn(sel)+'</b></span></div>'
  +'<div class="ring" style="--p:'+p+'"><div><span><b>'+p+'%</b>'+(isT?'النهاردة':'اليوم')+'</span></div></div></div>';
- h+='<div class="card"><div class="mh"><button id="mp">→</button><span>'+mName(sd)+'</span><button id="mn"'+(nOff?' disabled':'')+'>←</button></div><div class="strip" id="strip">'+strip+'</div></div>';
- h+='<div class="card"><div class="ttl">تسجيل '+(isT?'النهاردة':'اليوم')+'<span class="pill">'+pts(sel)+' من '+base(sel)+' نقطة</span></div><div id="list">';
- var cur='';ITEMS.forEach(function(x){if(!vis(x,sel))return;if(x.g!=cur){cur=x.g;h+='<div class="gh"><span>'+x.g+'</span></div>'}
-  h+='<div class="it'+(g[x.id]?' on':'')+'" data-i="'+x.id+'"><div class="cb">'+(g[x.id]?'✓':'')+'</div><div class="tx"><b>'+x.n+'</b><small>'+x.sub+'</small></div><div class="ic" style="--a:'+GC[x.g][0]+';--b:'+GC[x.g][1]+'">'+SV[x.id]+'</div><div class="pt">+'+x.p+'</div></div>'});
- return h+'</div></div>'}
-function shift(n){var d=dOf(sel),t=new Date(d.getFullYear(),d.getMonth()+n,1,12),tm=new Date(TODAY.getFullYear(),TODAY.getMonth(),1,12);if(t>tm)return;sel=(t.getFullYear()==TODAY.getFullYear()&&t.getMonth()==TODAY.getMonth())?key(TODAY):key(t);render()}
-function fx(id){var r=document.querySelector('.it[data-i="'+id+'"]');if(!r)return;var c=r.querySelector('.cb'),a=GC[ITEMS.filter(function(x){return x.id==id})[0].g];
- r.classList.add('flash');c.classList.add('pop');
- for(var i=0;i<10;i++){var s=document.createElement('span'),an=i*36*Math.PI/180,L=30+Math.random()*16;s.className='pa';s.style.cssText='--dx:'+Math.cos(an)*L+'px;--dy:'+Math.sin(an)*L+'px;background:'+(i%2?a[0]:a[1]);c.appendChild(s)}
- setTimeout(function(){r.classList.remove('flash');c.classList.remove('pop');c.querySelectorAll('.pa').forEach(function(s){s.remove()})},800)}
-function render(){
- var nv=document.getElementById('nav');nv.innerHTML='';
- ['الرئيسية','تقاريري','بروفايلي'].forEach(function(n,i){var b=document.createElement('button');b.innerHTML=NI[i]+'<span>'+n+'</span>';if(i==tab)b.className='on';b.onclick=function(){tab=i;render();window.scrollTo(0,0)};nv.appendChild(b)});
- var a=document.getElementById('app');a.innerHTML=tab==0?home():tab==1?reports():profile();
- if(tab==0){var st=document.getElementById('strip');
-  st.onclick=function(e){var b=e.target.closest('.sd');if(b&&!b.disabled){sel=b.dataset.k;render()}};
-  document.getElementById('mp').onclick=function(){shift(-1)};document.getElementById('mn').onclick=function(){shift(1)};
-  var on=st.querySelector('.sd.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
-  document.getElementById('list').onclick=function(e){var r=e.target.closest('.it');if(!r)return;var id=r.dataset.i;S.d[sel]=S.d[sel]||{};var v=S.d[sel][id]=!S.d[sel][id];save();var y=window.scrollY;render();window.scrollTo(0,y);if(v)fx(id)}}
- if(tab==1)a.querySelector('.seg').onclick=function(e){var b=e.target.closest('button');if(b){rep=+b.dataset.r;render()}};
- if(tab==2){document.getElementById('nm').oninput=function(){S.name=this.value;save()};document.getElementById('rst').onclick=function(){if(confirm('مسح كل البيانات؟')){S.d={};save();render()}}}
-}
-function profile(){return '<h2>بروفايلي</h2><div class="dt">بياناتك محفوظة على جهازك</div><div class="card"><div class="ttl">اسمك</div><input id="nm" placeholder="اكتب اسمك" value="'+(S.name||'').replace(/"/g,'&quot;')+'"><button class="btn r" id="rst">مسح كل البيانات</button></div>'}
-if(!S.name){S.name='محمد حبيب محمود النجومى';save()}
-render();
-</script>
-</body>
-</html>
+ h+='<div class="card"><div class="mh"><button id="mp">→</button><span>'+mName(sd)+'</span><button id="mn"'+(nOff?' disabled':'')+'>←</button></div><div class="strip" id="strip">'+
