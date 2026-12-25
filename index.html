@@ -218,19 +218,11 @@ details.acc[open] .mini{background:var(--card)}
 .rp ol{margin:6px 0;padding-inline-start:20px;font-size:13px;line-height:1.9}
 .rp ol li{margin-bottom:6px}
 .rpf{font-size:11px;color:var(--mut);text-align:center;margin-top:14px;border-top:1px solid var(--ln);padding-top:8px}
-#rpt{display:none}
-@media print{
-@page{size:A4;margin:12mm}
-:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--tx:#111;--mut:#555;--ln:#d9e2df;--mint:#eef5f3;--g:#0f6b5c;color-scheme:light}
-html,body{background:#fff!important}
-body{max-width:none!important;padding:0!important;margin:0!important;color:#111}
-body.printing>*:not(#rpt){display:none!important}
-body.printing #rpt{display:block}
-#rpt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#rpt .rp{font-size:12px}
-#rpt h4{break-after:avoid}
-#rpt .rpr,#rpt .rpl,#rpt li{break-inside:avoid}
-}
+
+.rp1{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border-radius:16px;padding:12px 14px;margin:6px 0 12px}
+.rp1t{font-size:12px;font-weight:700;opacity:.9;margin-bottom:4px}
+.rp1 p{margin:0;font-size:13px;line-height:1.9}
+.rp1 small{display:block;margin-top:6px;font-size:10px;opacity:.85}
 </style>
 </head>
 <body>
@@ -340,13 +332,55 @@ function firstAct(){return Object.keys(S.d).filter(function(k){return cnt(k)>0||
 function perKeys(end,n,first){var ks=[],i,d;for(i=n-1;i>=0;i--){d=addD(end,-i);if(first&&key(d)>=first&&d<=TODAY)ks.push(key(d))}return ks}
 function stTxt(p){return p>=85?['ممتاز','var(--ok)']:p>=65?['جيد','#4c9f70']:p>=40?['يحتاج تحسين','var(--amb)']:['مقصّر','var(--red)']}
 function fd(k){return dOf(k).toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long'})}
+var IT={
+a3:'أذكار النوم غالباً بتتفوّت لما ميعاد النوم بيتأخر ويضرب، وده بيأثر على يومك اللي بعده كله. ثبّت ميعاد نوم ثابت، وحط منبه «استعد للنوم» قبله بنص ساعة، واقفل الموبايل وقتها، وخلي الأذكار آخر حاجة قبل ما تنام.',
+a4:'الاستيقاظ المتأخر بيزحزح اليوم كله. نام بدري، وحط المنبه بعيد عن السرير، وقول أذكار الاستيقاظ أول ما تفتح عينك.',
+a1:'اربط أذكار الصباح بالفجر: قولها في مكانك بعد الصلاة قبل ما تقوم أو تمسك الموبايل.',
+a2:'اربط أذكار المساء بصلاة العصر: قولها بعدها على طول قبل ما تكمل يومك.',
+pr:'الصلاة في وقتها عمود يومك. حط تنبيه قبل كل أذان بـ١٠ دقايق وجهّز وضوءك، وروح المكان فور الأذان.',
+qi:'قيام الليل مرتبط بميعاد النوم: نام بدري عشان تقدر تقوم، ولو مش قادر اكتفِ بالوتر وركعتين.',
+du:'اربط الضحى بعد الشروق بـ١٥ دقيقة: ركعتين وإنت لسه في مكان الصلاة أو أول ما توصل شغلك أو جامعتك.'
+};
+function keystone(){
+ var first=firstAct();if(!first)return {n:0};
+ var end=addD(TODAY,-1),days=[],i,k;
+ for(i=44;i>=0;i--){k=key(addD(end,-i));if(k>=first&&cnt(k)>0)days.push(k)}
+ if(days.length<10)return {n:days.length};
+ function av(a){return a.reduce(function(s,v){return s+v},0)/a.length}
+ function tt(a,b){var ma=av(a),mb=av(b),va=a.reduce(function(s,v){return s+(v-ma)*(v-ma)},0)/(a.length-1),vb=b.reduce(function(s,v){return s+(v-mb)*(v-mb)},0)/(b.length-1),se=Math.sqrt(va/a.length+vb/b.length);return se>0?(ma-mb)/se:0}
+ var res=[];
+ ITEMS.forEach(function(x){
+  var A=[],B=[],LA=[],LB=[],e=0,dn=0;
+  days.forEach(function(k){
+   if(!vis(x,k))return;var g=got(k),done=!!g[x.id],den=base(k)-x.p;if(den<=0)return;
+   e++;if(done)dn++;(done?A:B).push((pts(k)-(done?x.p:0))*100/den);
+   var d2=addD(dOf(k),1),k2=key(d2);
+   if(d2<=end&&cnt(k2)>0){var v2=vis(x,k2),dn2=v2&&!!got(k2)[x.id],den2=base(k2)-(v2?x.p:0);if(den2>0)(done?LA:LB).push((pts(k2)-(dn2?x.p:0))*100/den2)}});
+  if(e<6||A.length<3||B.length<3)return;
+  var gS=av(A)-av(B),lagOk=LA.length>=3&&LB.length>=3,gL=lagOk?av(LA)-av(LB):null,mr=(e-dn)/e,
+  sigS=tt(A,B)>=3,sigL=lagOk&&tt(LA,LB)>=3,
+  sc=(sigS?0.5*Math.max(0,gS):0)+(sigL?Math.max(0,gL):0);sc*=mr;
+  res.push({x:x,e:e,dn:dn,gS:sigS?gS:0,gL:sigL?gL:null,aS:av(A),bS:av(B),aL:lagOk?av(LA):null,bL:lagOk?av(LB):null,sc:sc})});
+ res.sort(function(a,b){return b.sc-a.sc});
+ return {n:days.length,top:(res.length&&res[0].sc>=3)?res[0]:null}}
+function oneThing(low,ts){
+ var K=keystone(),b='<div class="rp1"><div class="rp1t">الحاجة الواحدة اللي هتفرق معاك</div><p>',t,f='';
+ if(K.top){var o=K.top,x=o.x,parts=[];
+  if(o.gS>=5)parts.push('في اليوم نفسه: <b>'+Math.round(o.aS)+'%</b> من باقي بنودك لما بتعملها مقابل <b>'+Math.round(o.bS)+'%</b> لما بتفوّتها');
+  if(o.gL!=null&&o.gL>=5)parts.push('وفي اليوم اللي بعده: <b>'+Math.round(o.aL)+'%</b> مقابل <b>'+Math.round(o.bL)+'%</b>');
+  t='<b>«'+x.n+'»</b> ('+x.g+') هي أكتر حاجة وجودها هيفرق في باقي يومك: اتفوّتت '+(o.e-o.dn)+' من '+o.e+' يوم. '+parts.join('، ')+'. لو ثبّتها المتوقع يزيد التزامك العام حوالي <b>'+Math.max(1,Math.round(o.sc))+'%</b>. '+(IT[x.id]||TIP[x.g]||'');
+  f='<small>تحليل من بياناتك آخر '+K.n+' يوم، وده ارتباط ملحوظ مش سبب مؤكد، وبيبقى أدق كل ما تسجل أكتر.</small>'}
+ else if(low&&low.length){var q=low[0];
+  t=(K.n<10?'لسه محتاج ١٠ أيام مسجلين عشان أحلل إيه الحاجة اللي بتأثر على باقي يومك (عندك '+K.n+'). ':'مفيش بند واحد واضح بيأثر على الباقي، فاشتغل على أكتر حاجة بتضيع منك. ')+'<b>«'+q.x.n+'»</b> ('+q.x.g+') — '+(q.dn?'اتعمل '+q.dn+' من '+q.e:'ما اتعملش خالص')+' في الفترة دي. '+(IT[q.x.id]||TIP[q.x.g]||'')}
+ else t='ما شاء الله، مفيش تقصير في الفترة دي. حافظ على مستواك، وخطوتك الجاية: '+(ts<90?'كمّل سلسلة التوبة لحد ٩٠ يوم':'زوّد بند صغير جديد وثبّت عليه')+'.';
+ return b+t+'</p>'+f+'</div>'}
 function fullReport(){
  var first=firstAct(),end=dOf(sel);if(end>TODAY)end=new Date(TODAY);
  var ks=first?perKeys(end,RPD,first):[];
- if(!ks.length)return '<div class="rp"><p class="rps">سجّل عباداتك كام يوم وهيظهرلك التقرير الشامل هنا بالتفصيل.</p></div>';
+ if(!ks.length)return '<div class="rp"><div class="rp1"><div class="rp1t">الحاجة الواحدة المطلوبة منك</div><p>ابدأ بحاجة واحدة بس النهاردة: <b>«إدراك تكبيرة الإحرام»</b>، سجّلها هنا، وبعدها هيظهرلك التقرير الشامل بالتفصيل.</p></div></div>';
  var N=ks.length,st=stats(ks),poss=0,i;ks.forEach(function(k){poss+=base(k)});
  var pk=perKeys(addD(end,-RPD),RPD,first),ps=pk.length?stats(pk):null,delta=(ps&&ps.act)?st.avg-ps.avg:null;
- var h='<div class="rp"><h3>تقرير العبادات</h3><div class="rps">'+(S.name?S.name+' · ':'')+'من '+fd(ks[0])+' إلى '+fd(ks[N-1])+' ('+(N==1?'يوم واحد':N<=10?N+' أيام':N+' يوم')+')</div>';
+ var h='<div class="rp"><h3>تقرير العبادات</h3><div class="rps">'+(S.name?S.name+' · ':'')+'من '+fd(ks[0])+' إلى '+fd(ks[N-1])+' ('+(N==1?'يوم واحد':N<=10?N+' أيام':N+' يوم')+')</div><!--one-->';
  h+='<div class="rpk"><div>نسبة الالتزام<b>'+st.avg+'%</b></div><div>النقاط<b>'+st.pts+' / '+poss+'</b></div><div>أيام فيها نشاط<b>'+st.act+' من '+N+'</b></div><div>أيام متتالية<b>'+streak()+'</b></div></div>';
  if(delta!=null)h+='<div class="rpd">'+(delta>=3?'تحسّن بمقدار '+delta+'% عن الفترة السابقة (كانت '+ps.avg+'%).':delta<=-3?'تراجع بمقدار '+(-delta)+'% عن الفترة السابقة (كانت '+ps.avg+'%).':'مستواك ثابت تقريباً مقارنة بالفترة السابقة ('+ps.avg+'%).')+'</div>';
  var bs='',bl='';ks.forEach(function(k){var p=pct(k),d=dOf(k);bs+='<div style="height:'+Math.max(3,p)+'%;background:'+(cnt(k)?col(p):'var(--ln)')+'"></div>';bl+='<span>'+(N<=7?DN[(d.getDay()+1)%7]+'<br>':'')+d.getDate()+'</span>'});
@@ -377,26 +411,14 @@ function fullReport(){
  if(low.length)tips.push('<b>ركّز على بند واحد:</b> الفترة الجاية اشتغل على «'+low[0].x.n+'» بس لحد ما يثبت، بدل ما تحاول تصلّح كل حاجة مرة واحدة.');
  tips.push('<b>قاعدة الحد الأدنى:</b> لو ضاق عليك اليوم، اعمل أقل نسخة من كل بند (ركعتين، صفحة، ذكر واحد) وماتقطعش السلسلة، فـ«أحب الأعمال إلى الله أدومها وإن قل».');
  h+='<h4>نصائح للتحسين</h4><ol>'+tips.slice(0,8).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ol>';
+ h=h.replace('<!--one-->',oneThing(low,ts));
  return h+'<div class="rpf">تقرير مولّد من تطبيق رحلة العبادة · '+new Date().toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})+'</div></div>'}
-function reportCard(){return '<div class="card" id="rcard"><div class="ttl">التقرير الشامل</div><div class="seg" id="segp"><button data-p="7" class="'+(RPD==7?'on':'')+'">آخر ٧ أيام</button><button data-p="30" class="'+(RPD==30?'on':'')+'">آخر ٣٠ يوم</button></div>'+fullReport()+'<button class="btn" id="pdfb">تحميل التقرير PDF</button><div class="dt" style="margin:8px 0 0;text-align:center">هتفتح نافذة الطباعة، اختار «حفظ كملف PDF»</div></div>'}
-function printReport(){var r=document.getElementById('rpt');if(!r){r=document.createElement('div');r.id='rpt';document.body.appendChild(r)}r.innerHTML=fullReport();document.body.classList.add('printing');setTimeout(function(){try{window.print()}catch(e){document.body.classList.remove('printing')}},150)}
-window.addEventListener('afterprint',function(){document.body.classList.remove('printing')});
+function reportCard(){return '<div class="card" id="rcard"><div class="ttl">التقرير الشامل</div><div class="seg" id="segp"><button data-p="7" class="'+(RPD==7?'on':'')+'">آخر ٧ أيام</button><button data-p="30" class="'+(RPD==30?'on':'')+'">آخر ٣٠ يوم</button></div>'+fullReport()+'</div>'}
 function reports(){
- var ds=dOf(sel),ks,lab,y=ds.getFullYear(),m=ds.getMonth();
- if(rep==0){ks=[sel];lab=sel==key(TODAY)?'النهاردة':'في اليوم ده'}
- else if(rep==1){var w=wsOf(ds);ks=range(w,addD(w,6));lab='الأسبوع ده'}
- else{ks=range(new Date(y,m,1,12),new Date(y,m+1,0,12));lab='الشهر ده'}
- var st=stats(ks),h='<h2>تقاريري</h2>'+reportCard()+'<div class="seg" id="segr">';
- ['يومي','أسبوعي','شهري'].forEach(function(n,i){h+='<button data-r="'+i+'" class="'+(i==rep?'on':'')+'">'+n+'</button>'});
- h+='</div><div class="card"><div class="st"><div>'+(rep?'متوسط النسبة':'نسبة اليوم')+'<b>'+st.avg+'%</b></div><div>النقاط<b>'+st.pts+'</b></div>'
- +(rep?'<div>أيام فيها نشاط<b>'+st.act+' من '+st.N+'</b></div>':'<div>بنود مكتملة<b>'+cnt(sel)+' من '+vn(sel)+'</b></div>')+'<div>أيام متتالية<b>'+streak()+'</b></div></div></div>';
- if(rep){var bs='',bl='';ks.forEach(function(k){var p=pct(k);bs+='<div style="height:'+Math.max(3,p)+'%;background:'+(cnt(k)?col(p):'var(--ln)')+'"></div>';bl+='<span>'+dOf(k).getDate()+'</span>'});
-  h+='<div class="card"><div class="ttl">النسبة يوم بيوم'+(rep==2?'<span class="pill">'+mName(ds)+'</span>':'')+'</div><div class="bars">'+bs+'</div><div class="bl">'+bl+'</div></div>'}
- h+='<div class="card"><div class="ttl">الالتزام حسب القسم</div>';
- G.forEach(function(g){var s=st.gs[g[0]],q=s&&s.e?Math.round(s.dn*100/s.e):0;h+='<div class="rw"><span>'+g[0]+'<b>'+q+'%</b></span><div><i style="width:'+q+'%;background:'+col(q)+'"></i></div></div>'});
- var nOff=(y>TODAY.getFullYear()||(y==TODAY.getFullYear()&&m>=TODAY.getMonth())),cals='<div class="card"><div class="mh"><button id="rp">→</button><span>المتابعة بالتقويم · '+mName(ds)+'</span><button id="rn"'+(nOff?' disabled':'')+'>←</button></div><div class="lg"><span><i style="background:var(--ok)"></i>كامل</span><span><i style="background:#f2c94c"></i>جزئي</span><span><i style="background:var(--ln)"></i>لم يُنجز</span><span><i style="background:var(--red)"></i>تعثّر (التوبة)</span></div><div style="margin-top:10px">';
+ var ds=dOf(sel),y=ds.getFullYear(),m=ds.getMonth(),nOff=(y>TODAY.getFullYear()||(y==TODAY.getFullYear()&&m>=TODAY.getMonth())),
+ cals='<div class="card"><div class="mh"><button id="rp">→</button><span>المتابعة بالتقويم · '+mName(ds)+'</span><button id="rn"'+(nOff?' disabled':'')+'>←</button></div><div class="lg"><span><i style="background:var(--ok)"></i>كامل</span><span><i style="background:#f2c94c"></i>جزئي</span><span><i style="background:var(--ln)"></i>لم يُنجز</span><span><i style="background:var(--red)"></i>تعثّر (التوبة)</span></div><div style="margin-top:10px">';
  G.forEach(function(g){cals+=calSec(g[0],y,m)});cals+='</div></div>';
- return h+'</div>'+focus(st,lab)+cals}
+ return '<h2>تقاريري</h2>'+reportCard()+cals}
 function home(){
  var sd=dOf(sel),Y=sd.getFullYear(),M=sd.getMonth(),n=new Date(Y,M+1,0).getDate(),strip='',wp=0,i,w0=wsOf(sd);
  for(i=0;i<7;i++)wp+=pts(key(addD(w0,i)));
@@ -460,7 +482,7 @@ function render(){
   document.getElementById('mp').onclick=function(){shift(-1)};document.getElementById('mn').onclick=function(){shift(1)};
   var on=st.querySelector('.sd.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   document.getElementById('list').onclick=function(e){var r=e.target.closest('.it');if(!r)return;var id=r.dataset.i,dd=S.d[sel]=S.d[sel]||{},v,bad=false;if(id=='tb'){if(dd.tb){dd.tb=false;dd.tbx=true;v=false;bad=true}else if(dd.tbx){dd.tbx=false;v=false}else{dd.tb=true;v=true}}else{v=dd[id]=!dd[id]}save();var y=window.scrollY;render();window.scrollTo(0,y);if(v){fx(id);toast(id,id=='tb'?MS[gStreak(TBG)]:null)}else if(bad){toast('tbx')}}}
- if(tab==1){document.getElementById('segp').onclick=function(e){var b=e.target.closest('button');if(b){RPD=+b.dataset.p;render()}};document.getElementById('pdfb').onclick=printReport;document.getElementById('segr').onclick=function(e){var b=e.target.closest('button');if(b){rep=+b.dataset.r;render()}};
+ if(tab==1){document.getElementById('segp').onclick=function(e){var b=e.target.closest('button');if(b){RPD=+b.dataset.p;render()}};
   document.getElementById('rp').onclick=function(){shift(-1)};document.getElementById('rn').onclick=function(){shift(1)};
   a.querySelectorAll('details.acc').forEach(function(dt){dt.ontoggle=function(){OPEN[dt.dataset.g]=dt.open}})}
  if(tab==2){document.getElementById('nm').oninput=function(){S.name=this.value;save()};document.getElementById('rst').onclick=function(){if(confirm('مسح كل البيانات؟')){S.d={};save();render()}}}
