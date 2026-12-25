@@ -196,6 +196,41 @@ details.acc[open] .mini{background:var(--card)}
 .cs b{display:block;font-size:17px;color:var(--g)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--mut)}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
+
+.rp h3{margin:0;font-size:20px;font-weight:800;color:var(--g)}
+.rp .rps{font-size:12px;color:var(--mut);margin:2px 0 10px}
+.rp h4{margin:16px 0 8px;font-size:14px;font-weight:800;border-inline-start:4px solid var(--g2);padding-inline-start:8px}
+.rpk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rpk div{background:var(--mint);border-radius:14px;padding:10px;text-align:center;font-size:11px;color:var(--mut)}
+.rpk b{display:block;font-size:20px;color:var(--g)}
+.rpd{font-size:12px;margin:8px 0;padding:8px 12px;border-radius:12px;background:var(--mint)}
+.rpr{margin:9px 0}
+.rpt{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.rpt span:first-child{flex:1}
+.rpc{font-size:10px;font-weight:700;padding:1px 8px;border-radius:9px;color:#fff}
+.rpbar{height:8px;border-radius:8px;background:var(--mint);overflow:hidden;margin:4px 0}
+.rpbar i{display:block;height:100%}
+.rpr small{font-size:11px;color:var(--mut)}
+.rpl{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--mint);border-radius:10px;margin:5px 0;font-size:12px}
+.rpl em{font-style:normal;color:var(--mut);font-size:10px}
+.rpl b{color:var(--red);font-size:11px;white-space:nowrap}
+.rpn{font-size:13px;line-height:1.9;margin:4px 0}
+.rp ol{margin:6px 0;padding-inline-start:20px;font-size:13px;line-height:1.9}
+.rp ol li{margin-bottom:6px}
+.rpf{font-size:11px;color:var(--mut);text-align:center;margin-top:14px;border-top:1px solid var(--ln);padding-top:8px}
+#rpt{display:none}
+@media print{
+@page{size:A4;margin:12mm}
+:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--tx:#111;--mut:#555;--ln:#d9e2df;--mint:#eef5f3;--g:#0f6b5c;color-scheme:light}
+html,body{background:#fff!important}
+body{max-width:none!important;padding:0!important;margin:0!important;color:#111}
+body.printing>*:not(#rpt){display:none!important}
+body.printing #rpt{display:block}
+#rpt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rpt .rp{font-size:12px}
+#rpt h4{break-after:avoid}
+#rpt .rpr,#rpt .rpl,#rpt li{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -285,12 +320,73 @@ function calSec(g,Y,M){var n=new Date(Y,M+1,0).getDate(),off=(new Date(Y,M,1,12)
  cal+='</div>';
  h='<details class="acc" data-g="'+g+'"'+(OPEN[g]?' open':'')+'><summary><span class="dot" style="background:'+GC[g][0]+'"></span><span class="sn">'+g+'</span><span class="mini">'+s+' متتالي</span></summary><div class="accb">'+(g==TBG?tbBar():'')+cal+'<div class="cs"><div>متتالية الآن<b>'+s+'</b></div><div>أفضل سلسلة<b>'+gBest(g)+'</b></div><div>كامل هذا الشهر<b>'+full+'</b></div><div>نشاط هذا الشهر<b>'+act+'</b></div></div></div></details>';
  return h}
+var RPD=7;
+var WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var TIP={
+'الصلوات الخمس':'اضبط تنبيه قبل كل أذان بـ١٠ دقايق، وجهّز وضوءك قبله، وحدد مكان ثابت قريب تروحه فور الأذان.',
+'القرآن':'اربط المراجعة بوقت ثابت (بعد الفجر أو قبل النوم)، وقسّم الكمية على الصلوات بدل ما تأجلها كلها لآخر اليوم.',
+'الحفظ':'الحفظ القليل المتكرر أثبت: احفظ وقت ما يكون ذهنك صافي (بعد الفجر)، وراجع اللي حفظته قبل النوم، واكتب الأبيات والكلمات في ورقة صغيرة تشوفها طول اليوم.',
+'مراجعة المحفوظ':'خصص ساعة ثابتة يوم الجمعة، وجهّز قبلها قايمة بكل اللي حفظته في الأسبوع، وراجع بالتسميع مش بالقراءة بس.',
+'البناء المنهجي':'حدد وقت ثابت للدرس واقفل الموبايل أثناءه، ولخّص صفحة واحدة بعد كل درس عشان تثبت المعلومة.',
+'معهد البهوتي':'حدد وقت ثابت للدرس، وراجع درس امبارح قبل ما تبدأ الجديد، ودوّن الأسئلة اللي مش فاهمها لآخر الأسبوع.',
+'السنن':'ابدأ بسنة الفجر والظهر القبلية كخطوة صغيرة وزوّد تدريجياً، وصلّيها فور الفريضة قبل ما تتحرك من مكانك.',
+'صيام':'انوِ الصيام من الليل، وحط تنبيه مساء الأحد ومساء الأربعاء يفكرك بالسحور.',
+'ذكر':'اربط الأذكار بعادات ثابتة: الصباح بعد الفجر قبل ما تقوم، والمساء بعد العصر، والنوم قبل ما تنام. وللأعداد الكبيرة استخدم سبحة أو عداد وقسّمها على اليوم.',
+'صدقة':'خصص مبلغ صغير ثابت تحطه في مكان معروف عشان التنفيذ ما يتأجلش، أو اجعلها تبرع تلقائي أسبوعي.',
+'صلة الرحم':'خلي مكالمة الخميس موعد ثابت، وحدد من الأسبوع اللي فات مين هتتصل بيه، ولو الوقت ضيق فرسالة صوتية قصيرة بداية كويسة.',
+'التوبة من الذنب':'اقطع الأسباب (احذف التطبيق أو الحساب أو ابعد عن المكان اللي بيجرك)، واملا الفراغ بنشاط بديل، وصاحب حد يثبّتك، ولو تعثرت ابدأ فوراً.'
+};
+function firstAct(){return Object.keys(S.d).filter(function(k){return cnt(k)>0||got(k).tbx}).sort()[0]}
+function perKeys(end,n,first){var ks=[],i,d;for(i=n-1;i>=0;i--){d=addD(end,-i);if(first&&key(d)>=first&&d<=TODAY)ks.push(key(d))}return ks}
+function stTxt(p){return p>=85?['ممتاز','var(--ok)']:p>=65?['جيد','#4c9f70']:p>=40?['يحتاج تحسين','var(--amb)']:['مقصّر','var(--red)']}
+function fd(k){return dOf(k).toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long'})}
+function fullReport(){
+ var first=firstAct(),end=dOf(sel);if(end>TODAY)end=new Date(TODAY);
+ var ks=first?perKeys(end,RPD,first):[];
+ if(!ks.length)return '<div class="rp"><p class="rps">سجّل عباداتك كام يوم وهيظهرلك التقرير الشامل هنا بالتفصيل.</p></div>';
+ var N=ks.length,st=stats(ks),poss=0,i;ks.forEach(function(k){poss+=base(k)});
+ var pk=perKeys(addD(end,-RPD),RPD,first),ps=pk.length?stats(pk):null,delta=(ps&&ps.act)?st.avg-ps.avg:null;
+ var h='<div class="rp"><h3>تقرير العبادات</h3><div class="rps">'+(S.name?S.name+' · ':'')+'من '+fd(ks[0])+' إلى '+fd(ks[N-1])+' ('+(N==1?'يوم واحد':N<=10?N+' أيام':N+' يوم')+')</div>';
+ h+='<div class="rpk"><div>نسبة الالتزام<b>'+st.avg+'%</b></div><div>النقاط<b>'+st.pts+' / '+poss+'</b></div><div>أيام فيها نشاط<b>'+st.act+' من '+N+'</b></div><div>أيام متتالية<b>'+streak()+'</b></div></div>';
+ if(delta!=null)h+='<div class="rpd">'+(delta>=3?'تحسّن بمقدار '+delta+'% عن الفترة السابقة (كانت '+ps.avg+'%).':delta<=-3?'تراجع بمقدار '+(-delta)+'% عن الفترة السابقة (كانت '+ps.avg+'%).':'مستواك ثابت تقريباً مقارنة بالفترة السابقة ('+ps.avg+'%).')+'</div>';
+ var bs='',bl='';ks.forEach(function(k){var p=pct(k),d=dOf(k);bs+='<div style="height:'+Math.max(3,p)+'%;background:'+(cnt(k)?col(p):'var(--ln)')+'"></div>';bl+='<span>'+(N<=7?DN[(d.getDay()+1)%7]+'<br>':'')+d.getDate()+'</span>'});
+ h+='<h4>النسبة يوم بيوم</h4><div class="bars">'+bs+'</div><div class="bl">'+bl+'</div>';
+ var secs='',rates=[];
+ G.forEach(function(g){var s=st.gs[g[0]];if(!s||!s.e)return;var q=Math.round(s.dn*100/s.e),t=stTxt(q);rates.push({g:g[0],q:q});
+  secs+='<div class="rpr"><div class="rpt"><span>'+g[0]+'</span><span class="rpc" style="background:'+t[1]+'">'+t[0]+'</span><b>'+q+'%</b></div><div class="rpbar"><i style="width:'+q+'%;background:'+t[1]+'"></i></div><small>اتعمل '+s.dn+' من '+s.e+' · متتالية الآن '+gStreak(g[0])+' · أفضل سلسلة '+gBest(g[0])+'</small></div>'});
+ h+='<h4>الأقسام</h4>'+secs;
+ var low=st.it.filter(function(o){return o.lost>0}).sort(function(a,b){return b.lost-a.lost}).slice(0,8),lh='';
+ low.forEach(function(o){lh+='<div class="rpl"><span>'+o.x.n+' <em>('+o.x.g+')</em></span><b>'+(o.dn?'اتعمل '+o.dn+' من '+o.e:'ما اتعملش خالص ('+(o.e<=10?o.e+' مرات':o.e+' مرة')+')')+'</b></div>'});
+ h+='<h4>مواطن التقصير</h4>'+(lh||'<p class="rpn">ما شاء الله، مفيش تقصير يُذكر في الفترة دي.</p>');
+ var sg=st.it.filter(function(o){return o.dn*10>=o.e*9&&o.e>=Math.min(3,N)}).sort(function(a,b){return b.e-a.e}).slice(0,6).map(function(o){return o.x.n});
+ h+='<h4>نقاط القوة</h4><p class="rpn">'+(sg.length?sg.join('، '):'لسه بدري على نقاط قوة واضحة، ثبّت بند واحد الأول وهتبقى بداية قوية.')+'</p>';
+ var ws=[0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0],mn=-1,mx=-1,wk=null;
+ ks.forEach(function(k){var w=dOf(k).getDay();ws[w]+=pct(k);wc[w]++});
+ for(i=0;i<7;i++){if(!wc[i])continue;var a=ws[i]/wc[i];if(mn<0||a<ws[mn]/wc[mn])mn=i;if(mx<0||a>ws[mx]/wc[mx])mx=i}
+ if(N>=7&&mn>=0&&mn!=mx&&ws[mx]/wc[mx]-ws[mn]/wc[mn]>=15)wk={lo:mn,hi:mx,lov:Math.round(ws[mn]/wc[mn]),hiv:Math.round(ws[mx]/wc[mx])};
+ if(wk)h+='<h4>أيام الأسبوع</h4><p class="rpn">أقوى يوم عندك: '+WD[wk.hi]+' ('+wk.hiv+'%) · أضعف يوم: '+WD[wk.lo]+' ('+wk.lov+'%)</p>';
+ var ts=gStreak(TBG),slips=0;ks.forEach(function(k){if(got(k).tbx)slips++});
+ h+='<h4>التوبة من الذنب</h4><div class="rpr"><div class="rpt"><span>سلسلة التوبة</span><b>'+Math.min(ts,90)+' / 90 يوم</b></div><div class="rpbar"><i style="width:'+Math.min(100,Math.round(ts*100/90))+'%;background:var(--g2)"></i></div><small>مرات التعثّر في الفترة: '+slips+(ts>=90?' · أتممت ٩٠ يوم، الحمد لله':'')+'</small></div>';
+ var tips=[],weak=rates.filter(function(r){return r.q<65}).sort(function(a,b){return a.q-b.q}).slice(0,4);
+ if(st.avg>=90)tips.push('<b>ما شاء الله:</b> مستواك ممتاز، حافظ عليه وزوّد بند جديد صغير بس لما تحس إنك ثابت.');
+ weak.forEach(function(r){if(TIP[r.g])tips.push('<b>'+r.g+' ('+r.q+'%):</b> '+TIP[r.g])});
+ if(st.avg<50)tips.push('<b>ابدأ صغير:</b> اثبت أسبوع كامل على ٣ بنود أساسية بس (الصلاة في وقتها، أذكار الصباح والمساء، ورد قرآن صغير) وبعدها زوّد بند بند.');
+ if(wk)tips.push('<b>يوم '+WD[wk.lo]+' هو الأضعف ('+wk.lov+'%):</b> جهّز له من الليلة اللي قبله، وخفّف مواعيده، وحط تنبيهات للبنود المهمة فيه.');
+ if(delta!=null&&delta<=-5)tips.push('<b>التراجع:</b> رجّع الروتين اللي كان شغال معاك في الفترة اللي فاتت، وراجع إيه اللي اتغير في مواعيدك.');
+ if(slips>0)tips.push('<b>عند التعثّر:</b> تُب فوراً ولا تستسلم، «وأتبع السيئة الحسنة تمحها»، وابدأ عدّ جديد من اليوم، وابعد عن الأسباب اللي بتجرّك للذنب.');
+ if(low.length)tips.push('<b>ركّز على بند واحد:</b> الفترة الجاية اشتغل على «'+low[0].x.n+'» بس لحد ما يثبت، بدل ما تحاول تصلّح كل حاجة مرة واحدة.');
+ tips.push('<b>قاعدة الحد الأدنى:</b> لو ضاق عليك اليوم، اعمل أقل نسخة من كل بند (ركعتين، صفحة، ذكر واحد) وماتقطعش السلسلة، فـ«أحب الأعمال إلى الله أدومها وإن قل».');
+ h+='<h4>نصائح للتحسين</h4><ol>'+tips.slice(0,8).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ol>';
+ return h+'<div class="rpf">تقرير مولّد من تطبيق رحلة العبادة · '+new Date().toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})+'</div></div>'}
+function reportCard(){return '<div class="card" id="rcard"><div class="ttl">التقرير الشامل</div><div class="seg" id="segp"><button data-p="7" class="'+(RPD==7?'on':'')+'">آخر ٧ أيام</button><button data-p="30" class="'+(RPD==30?'on':'')+'">آخر ٣٠ يوم</button></div>'+fullReport()+'<button class="btn" id="pdfb">تحميل التقرير PDF</button><div class="dt" style="margin:8px 0 0;text-align:center">هتفتح نافذة الطباعة، اختار «حفظ كملف PDF»</div></div>'}
+function printReport(){var r=document.getElementById('rpt');if(!r){r=document.createElement('div');r.id='rpt';document.body.appendChild(r)}r.innerHTML=fullReport();document.body.classList.add('printing');setTimeout(function(){try{window.print()}catch(e){document.body.classList.remove('printing')}},150)}
+window.addEventListener('afterprint',function(){document.body.classList.remove('printing')});
 function reports(){
  var ds=dOf(sel),ks,lab,y=ds.getFullYear(),m=ds.getMonth();
  if(rep==0){ks=[sel];lab=sel==key(TODAY)?'النهاردة':'في اليوم ده'}
  else if(rep==1){var w=wsOf(ds);ks=range(w,addD(w,6));lab='الأسبوع ده'}
  else{ks=range(new Date(y,m,1,12),new Date(y,m+1,0,12));lab='الشهر ده'}
- var st=stats(ks),h='<h2>تقاريري</h2><div class="seg">';
+ var st=stats(ks),h='<h2>تقاريري</h2>'+reportCard()+'<div class="seg" id="segr">';
  ['يومي','أسبوعي','شهري'].forEach(function(n,i){h+='<button data-r="'+i+'" class="'+(i==rep?'on':'')+'">'+n+'</button>'});
  h+='</div><div class="card"><div class="st"><div>'+(rep?'متوسط النسبة':'نسبة اليوم')+'<b>'+st.avg+'%</b></div><div>النقاط<b>'+st.pts+'</b></div>'
  +(rep?'<div>أيام فيها نشاط<b>'+st.act+' من '+st.N+'</b></div>':'<div>بنود مكتملة<b>'+cnt(sel)+' من '+vn(sel)+'</b></div>')+'<div>أيام متتالية<b>'+streak()+'</b></div></div></div>';
@@ -364,7 +460,7 @@ function render(){
   document.getElementById('mp').onclick=function(){shift(-1)};document.getElementById('mn').onclick=function(){shift(1)};
   var on=st.querySelector('.sd.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   document.getElementById('list').onclick=function(e){var r=e.target.closest('.it');if(!r)return;var id=r.dataset.i,dd=S.d[sel]=S.d[sel]||{},v,bad=false;if(id=='tb'){if(dd.tb){dd.tb=false;dd.tbx=true;v=false;bad=true}else if(dd.tbx){dd.tbx=false;v=false}else{dd.tb=true;v=true}}else{v=dd[id]=!dd[id]}save();var y=window.scrollY;render();window.scrollTo(0,y);if(v){fx(id);toast(id,id=='tb'?MS[gStreak(TBG)]:null)}else if(bad){toast('tbx')}}}
- if(tab==1){a.querySelector('.seg').onclick=function(e){var b=e.target.closest('button');if(b){rep=+b.dataset.r;render()}};
+ if(tab==1){document.getElementById('segp').onclick=function(e){var b=e.target.closest('button');if(b){RPD=+b.dataset.p;render()}};document.getElementById('pdfb').onclick=printReport;document.getElementById('segr').onclick=function(e){var b=e.target.closest('button');if(b){rep=+b.dataset.r;render()}};
   document.getElementById('rp').onclick=function(){shift(-1)};document.getElementById('rn').onclick=function(){shift(1)};
   a.querySelectorAll('details.acc').forEach(function(dt){dt.ontoggle=function(){OPEN[dt.dataset.g]=dt.open}})}
  if(tab==2){document.getElementById('nm').oninput=function(){S.name=this.value;save()};document.getElementById('rst').onclick=function(){if(confirm('مسح كل البيانات؟')){S.d={};save();render()}}}
