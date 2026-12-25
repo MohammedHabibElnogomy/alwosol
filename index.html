@@ -341,10 +341,10 @@ pr:'الصلاة في وقتها عمود يومك. حط تنبيه قبل كل 
 qi:'قيام الليل مرتبط بميعاد النوم: نام بدري عشان تقدر تقوم، ولو مش قادر اكتفِ بالوتر وركعتين.',
 du:'اربط الضحى بعد الشروق بـ١٥ دقيقة: ركعتين وإنت لسه في مكان الصلاة أو أول ما توصل شغلك أو جامعتك.'
 };
-function keystone(){
+function keystone(end,span){
  var first=firstAct();if(!first)return {n:0};
- var end=addD(TODAY,-1),days=[],i,k;
- for(i=44;i>=0;i--){k=key(addD(end,-i));if(k>=first&&cnt(k)>0)days.push(k)}
+ var days=[],i,k;
+ for(i=(span||45)-1;i>=0;i--){k=key(addD(end,-i));if(k>=first&&cnt(k)>0)days.push(k)}
  if(days.length<10)return {n:days.length};
  function av(a){return a.reduce(function(s,v){return s+v},0)/a.length}
  function tt(a,b){var ma=av(a),mb=av(b),va=a.reduce(function(s,v){return s+(v-ma)*(v-ma)},0)/(a.length-1),vb=b.reduce(function(s,v){return s+(v-mb)*(v-mb)},0)/(b.length-1),se=Math.sqrt(va/a.length+vb/b.length);return se>0?(ma-mb)/se:0}
@@ -363,8 +363,8 @@ function keystone(){
   res.push({x:x,e:e,dn:dn,gS:sigS?gS:0,gL:sigL?gL:null,aS:av(A),bS:av(B),aL:lagOk?av(LA):null,bL:lagOk?av(LB):null,sc:sc})});
  res.sort(function(a,b){return b.sc-a.sc});
  return {n:days.length,top:(res.length&&res[0].sc>=3)?res[0]:null}}
-function oneThing(low,ts){
- var K=keystone(),b='<div class="rp1"><div class="rp1t">الحاجة الواحدة اللي هتفرق معاك</div><p>',t,f='';
+function oneThing(low,ts,end,span){
+ var K=keystone(end,span),b='<div class="rp1"><div class="rp1t">الحاجة الواحدة اللي هتفرق معاك</div><p>',t,f='';
  if(K.top){var o=K.top,x=o.x,parts=[];
   if(o.gS>=5)parts.push('في اليوم نفسه: <b>'+Math.round(o.aS)+'%</b> من باقي بنودك لما بتعملها مقابل <b>'+Math.round(o.bS)+'%</b> لما بتفوّتها');
   if(o.gL!=null&&o.gL>=5)parts.push('وفي اليوم اللي بعده: <b>'+Math.round(o.aL)+'%</b> مقابل <b>'+Math.round(o.bL)+'%</b>');
@@ -374,15 +374,23 @@ function oneThing(low,ts){
   t=(K.n<10?'لسه محتاج ١٠ أيام مسجلين عشان أحلل إيه الحاجة اللي بتأثر على باقي يومك (عندك '+K.n+'). ':'مفيش بند واحد واضح بيأثر على الباقي، فاشتغل على أكتر حاجة بتضيع منك. ')+'<b>«'+q.x.n+'»</b> ('+q.x.g+') — '+(q.dn?'اتعمل '+q.dn+' من '+q.e:'ما اتعملش خالص')+' في الفترة دي. '+(IT[q.x.id]||TIP[q.x.g]||'')}
  else t='ما شاء الله، مفيش تقصير في الفترة دي. حافظ على مستواك، وخطوتك الجاية: '+(ts<90?'كمّل سلسلة التوبة لحد ٩٠ يوم':'زوّد بند صغير جديد وثبّت عليه')+'.';
  return b+t+'</p>'+f+'</div>'}
-function fullReport(){
- var first=firstAct(),end=dOf(sel);if(end>TODAY)end=new Date(TODAY);
- var ks=first?perKeys(end,RPD,first):[];
- if(!ks.length)return '<div class="rp"><div class="rp1"><div class="rp1t">الحاجة الواحدة المطلوبة منك</div><p>ابدأ بحاجة واحدة بس النهاردة: <b>«إدراك تكبيرة الإحرام»</b>، سجّلها هنا، وبعدها هيظهرلك التقرير الشامل بالتفصيل.</p></div></div>';
+function lastFri(){var d=new Date(TODAY);while(d.getDay()!=5)d=addD(d,-1);return d}
+function nextTxt(){var w=(12-TODAY.getDay())%7;return w==0?'التقرير بينزل النهاردة (الجمعة)':'التقرير الجديد بينزل يوم الجمعة ('+(w==1?'بكرة':(w==2?'بعد يومين':'بعد '+w+' أيام'))+')'}
+function periodOf(kind){var first=firstAct(),end,n,pe,pn,t=new Date(TODAY);
+ if(kind=='m'){end=new Date(t.getFullYear(),t.getMonth(),0,12);n=end.getDate();pe=new Date(t.getFullYear(),t.getMonth()-1,0,12);pn=pe.getDate()}
+ else{end=lastFri();n=7;pe=addD(end,-7);pn=7}
+ return {first:first,end:end,n:n,pe:pe,pn:pn,ks:first?perKeys(end,n,first):[]}}
+function inDays(n){return n==1?'بكرة':n==2?'بعد يومين':n<=10?'بعد '+n+' أيام':'بعد '+n+' يوم'}
+function dTo1(){var t=new Date(TODAY);return Math.round((new Date(t.getFullYear(),t.getMonth()+1,1,12)-t)/864e5)}
+function nextMTxt(){return 'التقرير الشهري بينزل أول الشهر الجاي ('+inDays(dTo1())+')'}
+function fullReport(kind){
+ var P=periodOf(kind),first=P.first,end=P.end,ks=P.ks,pl=kind=='m'?'الشهر السابق':'الأسبوع السابق';
+ if(!ks.length)return kind=='m'?'<div class="rp"><p class="rps">لسه مفيش بيانات للشهر اللي فات.</p></div>':'<div class="rp"><div class="rp1"><div class="rp1t">الحاجة الواحدة المطلوبة منك</div><p>ابدأ بحاجة واحدة بس النهاردة: <b>«إدراك تكبيرة الإحرام»</b>، سجّلها هنا، وتقريرك الأول بينزل يوم الجمعة.</p></div><div class="rpd">'+nextTxt()+'</div></div>';
  var N=ks.length,st=stats(ks),poss=0,i;ks.forEach(function(k){poss+=base(k)});
- var pk=perKeys(addD(end,-RPD),RPD,first),ps=pk.length?stats(pk):null,delta=(ps&&ps.act)?st.avg-ps.avg:null;
- var h='<div class="rp"><h3>تقرير العبادات</h3><div class="rps">'+(S.name?S.name+' · ':'')+'من '+fd(ks[0])+' إلى '+fd(ks[N-1])+' ('+(N==1?'يوم واحد':N<=10?N+' أيام':N+' يوم')+')</div><!--one-->';
+ var pk=perKeys(P.pe,P.pn,first),ps=pk.length?stats(pk):null,delta=(ps&&ps.act)?st.avg-ps.avg:null;
+ var h='<div class="rp"><h3>'+(kind=='m'?'تقرير الشهر · '+mName(end):'تقرير الأسبوع')+'</h3><div class="rps">'+(S.name?S.name+' · ':'')+'من '+fd(ks[0])+' إلى '+fd(ks[N-1])+' ('+(N==1?'يوم واحد':N<=10?N+' أيام':N+' يوم')+')</div><!--one-->';
  h+='<div class="rpk"><div>نسبة الالتزام<b>'+st.avg+'%</b></div><div>النقاط<b>'+st.pts+' / '+poss+'</b></div><div>أيام فيها نشاط<b>'+st.act+' من '+N+'</b></div><div>أيام متتالية<b>'+streak()+'</b></div></div>';
- if(delta!=null)h+='<div class="rpd">'+(delta>=3?'تحسّن بمقدار '+delta+'% عن الفترة السابقة (كانت '+ps.avg+'%).':delta<=-3?'تراجع بمقدار '+(-delta)+'% عن الفترة السابقة (كانت '+ps.avg+'%).':'مستواك ثابت تقريباً مقارنة بالفترة السابقة ('+ps.avg+'%).')+'</div>';
+ if(delta!=null)h+='<div class="rpd">'+(delta>=3?'تحسّن بمقدار '+delta+'% عن '+pl+' (كانت '+ps.avg+'%).':delta<=-3?'تراجع بمقدار '+(-delta)+'% عن '+pl+' (كانت '+ps.avg+'%).':'مستواك ثابت تقريباً مقارنة ب'+pl+' ('+ps.avg+'%).')+'</div>';
  var bs='',bl='';ks.forEach(function(k){var p=pct(k),d=dOf(k);bs+='<div style="height:'+Math.max(3,p)+'%;background:'+(cnt(k)?col(p):'var(--ln)')+'"></div>';bl+='<span>'+(N<=7?DN[(d.getDay()+1)%7]+'<br>':'')+d.getDate()+'</span>'});
  h+='<h4>النسبة يوم بيوم</h4><div class="bars">'+bs+'</div><div class="bl">'+bl+'</div>';
  var secs='',rates=[];
@@ -411,14 +419,16 @@ function fullReport(){
  if(low.length)tips.push('<b>ركّز على بند واحد:</b> الفترة الجاية اشتغل على «'+low[0].x.n+'» بس لحد ما يثبت، بدل ما تحاول تصلّح كل حاجة مرة واحدة.');
  tips.push('<b>قاعدة الحد الأدنى:</b> لو ضاق عليك اليوم، اعمل أقل نسخة من كل بند (ركعتين، صفحة، ذكر واحد) وماتقطعش السلسلة، فـ«أحب الأعمال إلى الله أدومها وإن قل».');
  h+='<h4>نصائح للتحسين</h4><ol>'+tips.slice(0,8).map(function(t){return '<li>'+t+'</li>'}).join('')+'</ol>';
- h=h.replace('<!--one-->',oneThing(low,ts));
+ h=h.replace('<!--one-->',oneThing(low,ts,end,kind=='m'?60:45));
  return h+'<div class="rpf">تقرير مولّد من تطبيق رحلة العبادة · '+new Date().toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})+'</div></div>'}
-function reportCard(){return '<div class="card" id="rcard"><div class="ttl">التقرير الشامل</div><div class="seg" id="segp"><button data-p="7" class="'+(RPD==7?'on':'')+'">آخر ٧ أيام</button><button data-p="30" class="'+(RPD==30?'on':'')+'">آخر ٣٠ يوم</button></div>'+fullReport()+'</div>'}
+function reportCard(){var w=(12-TODAY.getDay())%7,fa=firstAct(),has=fa&&perKeys(lastFri(),7,fa).length;return '<div class="card" id="rcard"><div class="ttl">التقرير الأسبوعي<span class="pill">كل جمعة</span></div><div class="dt" style="margin:-4px 0 10px">'+(!has?'سجّل عباداتك خلال الأسبوع · '+nextTxt():w==0?'نزل تقرير الأسبوع النهاردة':'آخر تقرير نزل يوم الجمعة '+fd(key(lastFri()))+' · '+nextTxt())+'</div>'+fullReport('w')+'</div>'}
+function monthCard(){var t=new Date(TODAY),P=periodOf('m'),has=P.ks.length;
+ return '<details class="acc" data-g="__m"'+(OPEN['__m']?' open':'')+'><summary><span class="dot" style="background:var(--g2)"></span><span class="sn">التقرير الشهري · '+mName(P.end)+'</span><span class="mini">كل شهر</span></summary><div class="accb"><div class="dt" style="margin:4px 0 10px">'+(!has?nextMTxt():t.getDate()==1?'نزل تقرير الشهر النهاردة':'آخر تقرير نزل أول الشهر · '+nextMTxt())+'</div>'+fullReport('m')+'</div></details>'}
 function reports(){
  var ds=dOf(sel),y=ds.getFullYear(),m=ds.getMonth(),nOff=(y>TODAY.getFullYear()||(y==TODAY.getFullYear()&&m>=TODAY.getMonth())),
  cals='<div class="card"><div class="mh"><button id="rp">→</button><span>المتابعة بالتقويم · '+mName(ds)+'</span><button id="rn"'+(nOff?' disabled':'')+'>←</button></div><div class="lg"><span><i style="background:var(--ok)"></i>كامل</span><span><i style="background:#f2c94c"></i>جزئي</span><span><i style="background:var(--ln)"></i>لم يُنجز</span><span><i style="background:var(--red)"></i>تعثّر (التوبة)</span></div><div style="margin-top:10px">';
  G.forEach(function(g){cals+=calSec(g[0],y,m)});cals+='</div></div>';
- return '<h2>تقاريري</h2>'+reportCard()+cals}
+ return '<h2>تقاريري</h2>'+reportCard()+monthCard()+cals}
 function home(){
  var sd=dOf(sel),Y=sd.getFullYear(),M=sd.getMonth(),n=new Date(Y,M+1,0).getDate(),strip='',wp=0,i,w0=wsOf(sd);
  for(i=0;i<7;i++)wp+=pts(key(addD(w0,i)));
@@ -482,7 +492,7 @@ function render(){
   document.getElementById('mp').onclick=function(){shift(-1)};document.getElementById('mn').onclick=function(){shift(1)};
   var on=st.querySelector('.sd.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
   document.getElementById('list').onclick=function(e){var r=e.target.closest('.it');if(!r)return;var id=r.dataset.i,dd=S.d[sel]=S.d[sel]||{},v,bad=false;if(id=='tb'){if(dd.tb){dd.tb=false;dd.tbx=true;v=false;bad=true}else if(dd.tbx){dd.tbx=false;v=false}else{dd.tb=true;v=true}}else{v=dd[id]=!dd[id]}save();var y=window.scrollY;render();window.scrollTo(0,y);if(v){fx(id);toast(id,id=='tb'?MS[gStreak(TBG)]:null)}else if(bad){toast('tbx')}}}
- if(tab==1){document.getElementById('segp').onclick=function(e){var b=e.target.closest('button');if(b){RPD=+b.dataset.p;render()}};
+ if(tab==1){
   document.getElementById('rp').onclick=function(){shift(-1)};document.getElementById('rn').onclick=function(){shift(1)};
   a.querySelectorAll('details.acc').forEach(function(dt){dt.ontoggle=function(){OPEN[dt.dataset.g]=dt.open}})}
  if(tab==2){document.getElementById('nm').oninput=function(){S.name=this.value;save()};document.getElementById('rst').onclick=function(){if(confirm('مسح كل البيانات؟')){S.d={};save();render()}}}
